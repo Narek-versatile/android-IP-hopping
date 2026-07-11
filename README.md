@@ -56,7 +56,15 @@ If `cmd connectivity airplane-mode` is unavailable on a device, it falls back to
 2. Open **IP Hopper**. If it shows *"Grant permission"*, tap it and approve.
 3. Once the card reads *"Shizuku connected"*, tap the big button to rotate.
 
-## Building
+## Getting the APK
+
+**Easiest — download from CI (no local setup):** every push runs the
+[`Build APK`](.github/workflows/build-apk.yml) GitHub Actions workflow. Open the
+run under the repo's **Actions** tab and download the **`ip-hopper-debug`**
+artifact — that zip contains `app-debug.apk`. You can also trigger it manually
+via *Run workflow*.
+
+**Locally:**
 
 ```bash
 ./gradlew assembleDebug     # APK at app/build/outputs/apk/debug/app-debug.apk
@@ -66,17 +74,26 @@ If `cmd connectivity airplane-mode` is unavailable on a device, it falls back to
 Toolchain: AGP 8.6.1 · Kotlin 1.9.24 · Jetpack Compose (Material 3) ·
 compileSdk 34 · JDK 17.
 
+## Logs page
+
+Tap the history icon (top-right of the home screen) to see every rotation:
+timestamp, **old IP → new IP**, carrier/operator, duration, and whether the IP
+actually changed. The home screen also shows your current public IP with a
+refresh button. Logs are stored on-device (last 200) and can be cleared.
+
 ## Project layout
 
 ```
 app/src/main/
 ├─ aidl/com/iphopping/IUserService.aidl   # interface to the shell-UID service
 ├─ java/com/iphopping/
-│  ├─ MainActivity.kt                      # Compose host + Shizuku listeners
+│  ├─ MainActivity.kt                      # Compose host + Shizuku listeners + nav
 │  ├─ RotationViewModel.kt                 # the rotation state machine
 │  ├─ UserService.kt                       # runs shell commands in the shell UID
 │  ├─ shizuku/ShizukuManager.kt            # availability, permission, bind, exec
-│  └─ ui/                                   # Compose screen + theme
+│  ├─ net/IpFetcher.kt                     # reads public IP for the logs
+│  ├─ data/LogEntry.kt, LogStore.kt        # rotation history (JSON in prefs)
+│  └─ ui/                                   # Home + Logs screens + theme
 └─ res/                                     # icon, strings, theme
 ```
 
